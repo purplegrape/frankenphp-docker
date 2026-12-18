@@ -20,7 +20,7 @@ jobs:
       packages: write
     steps:
       - name: Checkout code
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
 
       - name: Log in to GHCR
         uses: redhat-actions/podman-login@v2
@@ -34,7 +34,7 @@ jobs:
         uses: redhat-actions/buildah-build@v3
         with:
           image: ${{ env.IMAGE_NAME }}
-          tags: ${{ env.VERSION }}
+          tags: ${{ env.VERSION }} ${{ github.sha }}
           containerfiles: 8.3/Dockerfile
           context: 8.3
           oci: true
@@ -43,11 +43,15 @@ jobs:
             linux/amd64
 
       - name: Push image to GHCR
+        id: push-to-ghcr
         uses: redhat-actions/push-to-registry@v3
         with:
           image: ${{ steps.build-image.outputs.image }}
           tags: ${{ steps.build-image.outputs.tags }}
-          registry: ${{ env.REGISTRY }}/${{ github.actor }}
+          registry: ${{ env.REGISTRY }}
           extra-args: |
             --compression-format zstd:chunked
             --compression-level 12
+
+      - name: Print image url
+        run: echo "Image pushed to ${{ steps.push-to-ghcr.outputs.registry-paths }}"
