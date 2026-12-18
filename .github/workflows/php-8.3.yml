@@ -39,8 +39,7 @@ jobs:
           context: 8.3
           oci: true
           extra-args: |
-            --platform
-            linux/amd64
+            --platform linux/amd64
 
       - name: Push image to GHCR
         id: push-to-ghcr
